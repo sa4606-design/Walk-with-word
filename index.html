@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Walk With Word — Biblical Guidance, Always With You</title>
+<meta name="description" content="Ask anything. Receive wisdom rooted in Scripture. Your AI-powered Biblical companion for daily life.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✝️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Nunito+Sans:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #c9a96e;
+    --gold-soft: rgba(201,169,110,0.7);
+    --gold-dim: rgba(201,169,110,0.35);
+    --gold-faint: rgba(201,169,110,0.12);
+    --gold-ghost: rgba(201,169,110,0.06);
+    --cream: rgba(245,235,220,0.92);
+    --cream-soft: rgba(245,235,220,0.7);
+    --bg-deep: #13110e;
+    --bg-card: rgba(201,169,110,0.035);
+    --font-display: 'Cormorant Garamond', 'Georgia', serif;
+    --font-body: 'Nunito Sans', 'Segoe UI', sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--cream);
+    font-family: var(--font-body);
+    overflow: hidden;
+  }
+
+  #app {
+    max-width: 480px;
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: linear-gradient(178deg, #1a1714 0%, #211e19 35%, #191613 65%, #13110e 100%);
+    overflow: hidden;
+  }
+  #app::before {
+    content: '';
+    position: absolute; top: -100px; right: -100px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(201,169,110,0.06) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  #app::after {
+    content: '';
+    position: absolute; bottom: 80px; left: -80px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(180,155,100,0.04) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .header {
+    padding: 18px 22px 14px;
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 1px solid var(--gold-faint);
+    position: relative; z-index: 2; flex-shrink: 0;
+  }
+  .header-icon { color: var(--gold-dim); display: flex; }
+  .header h1 {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 500;
+    color: var(--gold); letter-spacing: 0.03em; line-height: 1.1;
+  }
+  .header .subtitle {
+    font-size: 9.5px; color: var(--gold-dim);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-top: 3px; font-weight: 400;
+  }
+
+  .chat-area {
+    flex: 1; overflow-y: auto;
+    padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 16px;
+    position: relative; z-index: 2; scroll-behavior: smooth;
+  }
+  .chat-area::-webkit-scrollbar { width: 3px; }
+  .chat-area::-webkit-scrollbar-track { background: transparent; }
+  .chat-area::-webkit-scrollbar-thumb { background: rgba(201,169,110,0.1); border-radius: 3px; }
+
+  .welcome {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    flex: 1; text-align: center; padding: 20px 10px;
+    animation: fadeIn 0.8s ease;
+  }
+  .welcome-glow {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.1) 0%, transparent 70%);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 22px; color: var(--gold-dim);
+  }
+  .welcome h2 {
+    font-family: var(--font-display);
+    font-size: 21px; font-weight: 400;
+    color: var(--gold-soft); margin-bottom: 10px;
+  }
+  .welcome .desc {
+    color: rgba(201,169,110,0.28); font-size: 13px;
+    line-height: 1.6; max-width: 270px; margin-bottom: 30px; font-weight: 300;
+  }
+  .quick-prompts {
+    display: flex; flex-direction: column; gap: 8px;
+    width: 100%; max-width: 320px;
+  }
+  .quick-btn {
+    background: var(--gold-ghost);
+    border: 1px solid rgba(201,169,110,0.08);
+    border-radius: 14px; padding: 13px 18px;
+    color: rgba(201,169,110,0.55);
+    font-size: 13px; font-family: var(--font-body);
+    cursor: pointer; transition: all 0.3s ease;
+    text-align: left; font-weight: 400;
+  }
+  .quick-btn:hover {
+    background: rgba(201,169,110,0.1);
+    border-color: rgba(201,169,110,0.2);
+    color: var(--gold-soft); transform: translateX(4px);
+  }
+
+  .msg-row { display: flex; animation: slideUp 0.4s ease; }
+  .msg-row.user { justify-content: flex-end; }
+  .msg-row.ai { justify-content: flex-start; }
+
+  .msg-user {
+    background: rgba(201,169,110,0.1);
+    border: 1px solid rgba(201,169,110,0.12);
+    border-radius: 18px 18px 4px 18px;
+    padding: 12px 18px; max-width: 82%;
+    font-size: 14px; line-height: 1.55;
+    color: var(--cream-soft); font-weight: 300;
+  }
+
+  .msg-ai-wrap { max-width: 90%; }
+  .msg-ai {
+    background: var(--bg-card);
+    border: 1px solid rgba(201,169,110,0.06);
+    border-radius: 20px 20px 20px 4px;
+    padding: 18px 20px 16px;
+  }
+  .msg-ai p {
+    font-size: 14.5px; line-height: 1.72;
+    color: rgba(245,235,220,0.85);
+    font-weight: 300; letter-spacing: 0.01em;
+  }
+
+  .verse-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 10px 0 0 4px; padding: 8px 16px;
+    background: var(--gold-ghost);
+    border: 1px solid rgba(201,169,110,0.12);
+    border-radius: 20px; cursor: pointer;
+    transition: all 0.3s ease;
+    color: rgba(201,169,110,0.55);
+    font-family: var(--font-body);
+  }
+  .verse-toggle:hover {
+    background: rgba(201,169,110,0.12);
+    border-color: rgba(201,169,110,0.25);
+  }
+  .verse-toggle .ref-text {
+    font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .verse-toggle .chevron {
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    display: flex;
+  }
+  .verse-toggle.open .chevron { transform: rotate(180deg); }
+
+  .verse-card {
+    margin: 8px 0 0 4px;
+    max-height: 0; opacity: 0; overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.34,1.2,0.64,1),
+                opacity 0.4s ease, transform 0.4s ease;
+    transform: translateY(-6px);
+  }
+  .verse-card.open {
+    max-height: 400px; opacity: 1; transform: translateY(0);
+  }
+  .verse-card-inner {
+    background: linear-gradient(135deg, rgba(201,169,110,0.07) 0%, rgba(170,140,90,0.03) 100%);
+    border: 1px solid rgba(201,169,110,0.1);
+    border-radius: 16px; padding: 20px 22px;
+    position: relative; overflow: hidden;
+  }
+  .verse-card-inner::before {
+    content: ''; position: absolute; top: 8px; left: 8px;
+    width: 18px; height: 18px;
+    border-left: 2px solid rgba(201,169,110,0.18);
+    border-top: 2px solid rgba(201,169,110,0.18);
+    border-radius: 3px 0 0 0;
+  }
+  .verse-card-inner::after {
+    content: ''; position: absolute; bottom: 8px; right: 8px;
+    width: 18px; height: 18px;
+    border-right: 2px solid rgba(201,169,110,0.18);
+    border-bottom: 2px solid rgba(201,169,110,0.18);
+    border-radius: 0 0 3px 0;
+  }
+  .verse-card-inner p {
+    font-family: var(--font-display);
+    font-size: 15.5px; font-style: italic;
+    font-weight: 400; line-height: 1.75;
+    color: rgba(201,169,110,0.82); padding: 0 6px;
+  }
+
+  .typing {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 4px; animation: fadeIn 0.3s ease;
+  }
+  .typing-dots { display: flex; gap: 5px; }
+  .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-dim); }
+  .typing-dot:nth-child(1) { animation: bounce 1.4s ease-in-out 0s infinite; }
+  .typing-dot:nth-child(2) { animation: bounce 1.4s ease-in-out 0.2s infinite; }
+  .typing-dot:nth-child(3) { animation: bounce 1.4s ease-in-out 0.4s infinite; }
+  .typing-label { font-size: 11px; color: rgba(201,169,110,0.25); font-style: italic; }
+
+  .error-msg {
+    background: rgba(200,80,70,0.08);
+    border: 1px solid rgba(200,80,70,0.15);
+    border-radius: 14px; padding: 14px 18px;
+    font-size: 13px; color: #cf7a6f;
+    line-height: 1.5; animation: slideUp 0.4s ease;
+  }
+
+  .input-bar {
+    padding: 12px 16px 22px;
+    border-top: 1px solid rgba(201,169,110,0.05);
+    position: relative; z-index: 2; flex-shrink: 0;
+  }
+  .input-wrap {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(201,169,110,0.035);
+    border: 1px solid rgba(201,169,110,0.08);
+    border-radius: 26px; padding: 4px 5px 4px 20px;
+    transition: border-color 0.3s;
+  }
+  .input-wrap:focus-within { border-color: rgba(201,169,110,0.2); }
+  .input-wrap input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--cream); font-size: 14px;
+    font-family: var(--font-body); padding: 11px 0; font-weight: 300;
+  }
+  .input-wrap input::placeholder { color: rgba(201,169,110,0.22); }
+  .send-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: none; display: flex;
+    align-items: center; justify-content: center;
+    transition: all 0.3s ease; flex-shrink: 0; cursor: pointer;
+  }
+  .send-btn.active {
+    background: linear-gradient(135deg, var(--gold) 0%, #a8884a 100%);
+    color: var(--bg-deep);
+  }
+  .send-btn.inactive {
+    background: rgba(201,169,110,0.06);
+    color: rgba(201,169,110,0.18); cursor: default;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+    30% { transform: translateY(-7px); opacity: 0.8; }
+  }
+
+  @media (max-width: 480px) { #app { max-width: 100%; } }
+  @media (min-width: 481px) {
+    body { display: flex; align-items: center; justify-content: center; }
+    #app {
+      border-radius: 20px; height: min(100dvh, 820px);
+      box-shadow: 0 0 80px rgba(201,169,110,0.04);
+      border: 1px solid rgba(201,169,110,0.05);
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-icon">
+      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+        <rect x="11.5" y="2" width="5" height="24" rx="1.5" fill="currentColor" opacity="0.85"/>
+        <rect x="2" y="9" width="24" height="5" rx="1.5" fill="currentColor" opacity="0.85"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Walk With Word</h1>
+      <div class="subtitle">Your Daily Biblical Companion</div>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea">
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-glow">
+        <svg width="34" height="34" viewBox="0 0 28 28" fill="none">
+          <rect x="11.5" y="2" width="5" height="24" rx="1.5" fill="currentColor"/>
+          <rect x="2" y="9" width="24" height="5" rx="1.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <h2>What's on your heart?</h2>
+      <p class="desc">Share what you're going through. I'll walk you through it with wisdom rooted in Scripture.</p>
+      <div class="quick-prompts">
+        <button class="quick-btn" onclick="sendMessage('I\'ve been feeling really anxious lately and I don\'t know how to cope')">😟 I'm feeling anxious</button>
+        <button class="quick-btn" onclick="sendMessage('I have a big decision to make and I feel completely lost')">🧭 I need direction</button>
+        <button class="quick-btn" onclick="sendMessage('I feel lonely, like nobody truly cares about me')">💔 I feel alone</button>
+        <button class="quick-btn" onclick="sendMessage('I\'m going through a really difficult time and I need hope')">🌅 Give me hope</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-bar">
+    <div class="input-wrap">
+      <input type="text" id="userInput" placeholder="Share what's on your mind..."
+             onkeydown="if(event.key==='Enter')sendMessage()" oninput="updateSendBtn()">
+      <button class="send-btn inactive" id="sendBtn" onclick="sendMessage()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let isTyping = false;
+
+function updateSendBtn() {
+  const btn = document.getElementById('sendBtn');
+  const val = document.getElementById('userInput').value.trim();
+  btn.className = (val && !isTyping) ? 'send-btn active' : 'send-btn inactive';
+}
+
+async function sendMessage(text) {
+  const input = document.getElementById('userInput');
+  const message = text || input.value.trim();
+  if (!message || isTyping) return;
+
+  const welcome = document.getElementById('welcomeScreen');
+  if (welcome) welcome.style.display = 'none';
+
+  addUserMsg(message);
+  input.value = '';
+  isTyping = true;
+  updateSendBtn();
+  showTyping();
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await res.json();
+    hideTyping();
+    isTyping = false;
+
+    if (!res.ok || data.error) {
+      addError(data.error || 'Something went wrong. Please try again.');
+    } else {
+      addAIMessage(data);
+    }
+  } catch (err) {
+    hideTyping();
+    isTyping = false;
+    addError('Could not connect. Please check your internet and try again.');
+  }
+  updateSendBtn();
+}
+
+function addUserMsg(text) {
+  const chat = document.getElementById('chatArea');
+  const row = document.createElement('div');
+  row.className = 'msg-row user';
+  row.innerHTML = `<div class="msg-user">${esc(text)}</div>`;
+  chat.appendChild(row); scroll();
+}
+
+function addAIMessage(data) {
+  const chat = document.getElementById('chatArea');
+  const row = document.createElement('div');
+  row.className = 'msg-row ai';
+  const id = 'v' + Date.now();
+
+  let verseHTML = '';
+  if (data.verse && data.reference) {
+    verseHTML = `
+      <button class="verse-toggle" onclick="toggleVerse('${id}', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="ref-text">📖 ${esc(data.reference)}</span>
+        <span class="chevron"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="verse-card" id="${id}">
+        <div class="verse-card-inner">
+          <p>"${esc(data.verse)}"</p>
+        </div>
+      </div>`;
+  }
+
+  row.innerHTML = `<div class="msg-ai-wrap"><div class="msg-ai"><p>${esc(data.answer)}</p></div>${verseHTML}</div>`;
+  chat.appendChild(row); scroll();
+}
+
+function addError(msg) {
+  const chat = document.getElementById('chatArea');
+  const el = document.createElement('div');
+  el.className = 'error-msg';
+  el.textContent = '⚠️ ' + msg;
+  chat.appendChild(el); scroll();
+}
+
+function toggleVerse(id, btn) {
+  document.getElementById(id).classList.toggle('open');
+  btn.classList.toggle('open');
+}
+
+function showTyping() {
+  const chat = document.getElementById('chatArea');
+  const el = document.createElement('div');
+  el.className = 'typing'; el.id = 'typingIndicator';
+  el.innerHTML = `<div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div><span class="typing-label">Reflecting on the Word...</span>`;
+  chat.appendChild(el); scroll();
+}
+
+function hideTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function scroll() {
+  const c = document.getElementById('chatArea');
+  setTimeout(() => c.scrollTop = c.scrollHeight, 50);
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s; return d.innerHTML;
+}
+</script>
+</body>
+</html>
